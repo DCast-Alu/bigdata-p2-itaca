@@ -3,6 +3,9 @@ data/
 .env
 *.pem
 
+# Catálogo Iceberg local (SQLite; se regenera con lakehouse/crear_tabla.py --recrear)
+lakehouse/catalogo.db
+
 # Entornos Python
 .venv/
 __pycache__/
@@ -19,3 +22,6 @@ site/
 
 #Mac
 .DS_Store
+
+# Memoria de trabajo IA
+/IA/

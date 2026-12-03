@@ -19,9 +19,41 @@ services:
       timeout: 5s
       retries: 5
 
+  # Data Lake (Bloque 3). Mismo MinIO que el P1 y el P4: estos bloques (minio, mc,
+  # minio-data y bigdata-net) son idénticos en los tres docker-compose.yml.
+  # El enunciado usa minio/minio:latest, pero MinIO retiró sus imágenes de Docker Hub
+  # en septiembre de 2026; se usa el fork comunitario pgsty/minio con versión fijada.
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: bigdata-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"   # API S3
+      - "9001:9001"   # consola web
+    environment:
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - bigdata-net
+
+  # Cliente mc (no arranca con "up": se usa con "docker compose run --rm mc ...").
+  # El alias "local" se define con MC_HOST_local, sin guardar la contraseña en ningún fichero.
+  mc:
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
+    profiles: ["herramientas"]
+    environment:
+      - MC_HOST_local=http://admin:${MINIO_PASSWORD}@minio:9000
+    networks:
+      - bigdata-net
+
 volumes:
   postgres-data:
+  minio-data:
+    name: bigdata-minio-data   # nombre fijo: lo comparten P1, P2 y P4
 
 networks:
   bigdata-net:
-    driver: bridge
+    name: bigdata-net          # nombre fijo: la misma red que P1 y P4
